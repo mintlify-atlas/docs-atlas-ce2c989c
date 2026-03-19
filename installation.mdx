@@ -1,0 +1,197 @@
+
+# Installation
+
+Get ColorMe up and running in a few simple steps. The extension works on Firefox, Chrome, Opera, and Edge.
+
+## Prerequisites
+
+<Info>
+
+You'll need Node.js and npm or yarn installed on your system to build the extension.
+
+</Info>
+
+## Step 1: Clone the Repository
+
+<Steps>
+
+<Step title="Clone the repo">
+
+```bash Clone using Git
+git clone https://github.com/ehcaw/colorme.git
+cd colorme
+```
+
+</Step>
+
+<Step title="Install dependencies">
+
+<CodeGroup>
+
+```bash npm
+npm install
+```
+
+```bash yarn
+yarn install
+```
+
+</CodeGroup>
+
+</Step>
+
+<Step title="Build for your browser">
+
+Choose your target browser and build the extension:
+
+<CodeGroup>
+
+```bash Chrome
+npm run build:chrome
+# or
+yarn build:chrome
+```
+
+```bash Firefox
+npm run build:firefox
+# or
+yarn build:firefox
+```
+
+```bash Opera
+npm run build:opera
+# or
+yarn build:opera
+```
+
+```bash Edge
+npm run build:edge
+# or
+yarn build:edge
+```
+
+</CodeGroup>
+
+<Tip>
+
+Want to build for all browsers at once? Run `yarn build` to create production-ready extensions for Chrome, Firefox, Opera, and Edge simultaneously.
+
+</Tip>
+
+</Step>
+
+</Steps>
+
+## Step 2: Load the Extension
+
+After building, load the extension in your browser:
+
+### Chrome
+
+<Steps>
+
+<Step title="Open extensions page">
+
+1. Open Chrome and navigate to `chrome://extensions`
+2. Enable "Developer Mode" in the top right corner
+
+</Step>
+
+<Step title="Load the extension">
+
+Click "Load unpacked extension..." and select the `colorme/dev/chrome` folder.
+
+</Step>
+
+</Steps>
+
+### Firefox
+
+<Steps>
+
+<Step title="Open debugger">
+
+Open Firefox and navigate to `about:debugging`
+
+</Step>
+
+<Step title="Load the extension">
+
+Click "Load Temporary Add-on" and select the `colorme/dev/firefox` folder.
+
+</Step>
+
+</Steps>
+
+### Opera
+
+<Steps>
+
+<Step title="Open extensions page">
+
+1. Open Opera and navigate to `chrome://extensions` (Opera uses Chrome's extension URL)
+2. Enable "Developer Mode" in the top right corner
+
+</Step>
+
+<Step title="Load the extension">
+
+Click "Load unpacked extension..." and select the `colorme/dev/opera` folder.
+
+</Step>
+
+</Steps>
+
+### Edge
+
+<Warning>
+
+Edge installation follows Microsoft's official extension loading process. See the [Microsoft Edge extension documentation](https://docs.microsoft.com/en-us/microsoft-edge/extensions/guides/adding-and-removing-extensions) for detailed instructions.
+
+</Warning>
+
+## Development Mode
+
+If you want to develop ColorMe with live reload capabilities:
+
+<CodeGroup>
+
+```bash Chrome dev mode
+npm run dev:chrome
+# or
+yarn dev:chrome
+```
+
+```bash Firefox dev mode
+npm run dev:firefox
+# or
+yarn dev:firefox
+```
+
+```bash Opera dev mode
+npm run dev:opera
+# or
+yarn dev:opera
+```
+
+```bash Edge dev mode
+npm run dev:edge
+# or
+yarn dev:edge
+```
+
+</CodeGroup>
+
+<Info>
+
+Development mode rebuilds the extension automatically as you make changes, allowing you to see updates in real-time.
+
+</Info>
+
+## Troubleshooting
+
+<Note>
+
+If the extension doesn't load, make sure you've built it correctly for your target browser using the appropriate build command (e.g., `npm run build:chrome` for Chrome).
+
+</Note>

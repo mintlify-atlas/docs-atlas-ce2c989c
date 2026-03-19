@@ -1,0 +1,196 @@
+---
+
+description: Understanding the storage utility, browser storage types, and data persistence.
+---
+
+
+# Storage
+
+The storage utility provides a unified interface for persisting application configuration across browser sessions. It intelligently selects between storage types based on browser capabilities.
+
+## Storage Utility
+
+The storage module exports a single storage instance that automatically selects the best available storage method:
+
+```typescript
+import { storage } from 'webextension-polyfill';
+
+export default storage.sync ? storage.sync : storage.local;
+```
+
+<Callout type="success">
+  This implementation automatically falls back to `storage.local` if `storage.sync` is not available, ensuring compatibility across all browsers.
+</Callout>
+
+## Storage Types
+
+<Tabs items={['Storage Sync', 'Storage Local', 'Comparison']}>
+  <Tab>
+    **browser.storage.sync** synchronizes data across all signed-in devices.
+
+    ```typescript
+    // Automatically used if available
+    storage.sync = {
+      get: function(keys) { ... },
+      set: function(items) { ... },
+      remove: function(keys) { ... },
+      clear: function() { ... }
+    };
+    ```
+
+    - Syncs across multiple devices
+    - Limited quota (typically ~100KB)
+    - Slower read/write operations
+  </Tab>
+  <Tab>
+    **browser.storage.local** stores data locally on a single device.
+
+    ```typescript
+    // Fallback storage type
+    storage.local = {
+      get: function(keys) { ... },
+      set: function(items) { ... },
+      remove: function(keys) { ... },
+      clear: function() { ... }
+    };
+    ```
+
+    - Stored locally only
+    - Larger quota (typically ~5MB)
+    - Faster read/write operations
+  </Tab>
+  <Tab>
+    | Feature | Storage Sync | Storage Local |
+    |---------|--------------|---------------|
+    | Syncs across devices | Yes | No |
+    | Storage quota | ~100KB | ~5MB |
+    | Speed | Slower | Faster |
+    | Requires sign-in | Yes | No |
+  </Tab>
+</Tabs>
+
+## Stored Data
+
+Two main data structures are persisted in storage:
+
+### Mode
+
+The currently active theme mode (day or night).
+
+```typescript
+// Saving mode
+storage.set({ mode: 'day' });
+
+// Retrieving mode
+const result = await storage.get('mode');
+const mode = result.mode || 'day';
+```
+
+### Saved Colors
+
+An array of hex color values saved by the user.
+
+```typescript
+// Saving colors
+storage.set({ savedColors: JSON.stringify(['#FFFFFF', '#000000']) });
+
+// Retrieving colors
+const result = await storage.get('savedColors');
+let savedColors = JSON.parse(result.savedColors);
+```
+
+<Callout type="warning">
+  Saved colors are stored as a JSON string rather than an array due to storage API limitations. Always parse with `JSON.parse()` when retrieving.
+</Callout>
+
+## Storage Operations
+
+### Reading Data
+
+```typescript
+// Fetch the saved mode from storage
+const fetchMode = async () => {
+  try {
+    const result = await storage.get('mode');
+    const fetchedMode = result.mode || 'day';
+    setMode(fetchedMode);
+    setHex(themes[fetchedMode].colors.frame || '#FFFFFF');
+  } catch (err) {
+    console.log('Error fetching mode:', err);
+    setMode('day'); // Default mode on error
+  }
+};
+```
+
+### Writing Data
+
+```typescript
+// Save the current mode
+storage
+  .set({ mode: newMode })
+  .then(() => {
+    console.log('mode updated in storage', newMode);
+  })
+  .catch((err) => {
+    console.log('error setting mode in storage');
+  });
+```
+
+### Updating Arrays
+
+```typescript
+// Add a new color to saved colors
+const saveColor = async (hex) => {
+  const result = await storage.get('savedColors');
+  let savedColors = JSON.parse(result.savedColors);
+  savedColors.push(hex);
+  storage.set({ savedColors: JSON.stringify(savedColors) });
+};
+```
+
+## Color Extraction
+
+When retrieving saved colors, the system extracts valid hex values using regex:
+
+```typescript
+const getSavedColors = async () => {
+  let result = await storage.get('savedColors');
+  console.log('saved colors from storage is', result.savedColors);
+  if (result == null) {
+    setSavedColors([]);
+  } else {
+    const colorRegex = /#[0-9a-fA-F]{6}/g;
+    setSavedColors(result.savedColors.match(colorRegex));
+  }
+};
+```
+
+## Error Handling
+
+Storage operations include error handling to gracefully handle failures:
+
+```typescript
+try {
+  const result = await storage.get('mode');
+  // Process result
+} catch (err) {
+  console.log('Error fetching mode:', err);
+  // Apply default values
+  setMode('day');
+  setHex('#FFFFFF');
+}
+```
+
+## Storage Schema
+
+```typescript
+interface StorageSchema {
+  mode: 'day' | 'night';
+  savedColors: string; // JSON stringified array of hex colors
+}
+```
+
+## Related Documentation
+
+- [Configuration Overview](./overview) - System architecture
+- [Theme Settings](./theme-settings) - Theme configuration and management

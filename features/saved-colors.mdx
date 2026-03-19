@@ -1,0 +1,261 @@
+---
+description: Save, manage, and load your favorite colors for quick access
+---
+
+# Saved Colors
+
+Save your favorite colors for quick access with the Color Me! extension. Colors are stored per-mode, so you can maintain separate collections for light and dark themes.
+
+<Tip>
+Colors are saved with the '+' button and loaded directly from the saved color palette.
+</Tip>
+
+## Saving Colors
+
+To save your current color selection, click the '+' button next to the mode toggle:
+
+```tsx
+<button
+  className="border-radius:4px align-items: right"
+  onClick={saveColor}
+>
+  <span>&#43;</span>
+</button>
+```
+
+### Save Function
+
+The `saveColor()` function in `Popup.tsx:41-46` handles saving the current color to storage:
+
+```tsx
+const saveColor = async () => {
+  const result = await storage.get('savedColors');
+  let savedColors = JSON.parse(result.savedColors);
+  savedColors.push(hex);
+  storage.set({ savedColors: JSON.stringify(savedColors) });
+};
+```
+
+<Steps>
+### Step 1: Click the '+' Button
+
+Click the '+' button when you have a color selected on the wheel.
+
+### Step 2: Color is Saved
+
+The current hex color is appended to your saved colors array.
+
+### Step 3: Storage Updated
+
+The updated color list is saved to browser storage for future access.
+
+</Steps>
+
+## Loading Saved Colors
+
+Saved colors are displayed as circular buttons in the ColorTable component:
+
+```tsx
+{mode && <ColorTable colors={savedColors} mode={mode} />}
+```
+
+### ColorTable Component
+
+The `ColorTable` component in `ColorTable.tsx:10-37` renders your saved colors:
+
+```tsx
+export const ColorTable = (props: ColorTableProps) => {
+  const [savedColors, setSavedColors] = useState<string[]>(props.colors);
+  const [refreshKey, setRefreshKey] = useState<number>(0);
+  let mode = props.mode;
+
+  useEffect(() => {
+    setSavedColors(props.colors);
+  }, [props.colors]);
+
+  const refreshColors = () => {
+    setRefreshKey((prevRefreshKey) => prevRefreshKey + 1);
+  };
+  return (
+    <div style={{ display: 'flex', overflowX: 'auto' }}>
+      {savedColors.map(
+        (color, index) =>
+          props.mode && (
+            <ColorButton
+              backgroundColor={color}
+              index={index}
+              refreshColors={refreshColors}
+              mode={mode}
+            />
+          )
+      )}
+    </div>
+  );
+};
+```
+
+### ColorButton Component
+
+Each saved color is rendered as a `ColorButton` that loads the color when clicked:
+
+```tsx
+const ColorButton = (
+  props: ColorButtonProps & { refreshColors: () => void }
+) => {
+  const [mode, setMode] = useState<string>('');
+  useEffect(() => {
+    const fetchMode = async () => {
+      try {
+        const result = await storage.get('mode');
+        const fetchedMode = result.mode || 'day';
+        setMode(fetchedMode);
+      } catch (err) {
+        console.log('error fetching mode', err);
+        setMode('day');
+      }
+    };
+    fetchMode();
+  }, []);
+
+  function loadSavedColor(
+    theme: { [key: string]: ThemeType },
+    color: string,
+    mode: string
+  ) {
+    setTheme(themes, color, mode);
+    props.refreshColors();
+  }
+  return (
+    <button
+      className="savedColors"
+      style={{ backgroundColor: props.backgroundColor }}
+      onClick={() => loadSavedColor(themes, props.backgroundColor, mode)}
+    />
+  );
+};
+```
+
+## Loading a Saved Color
+<Steps>
+### Step 1: Click a Color Button
+
+Click any of your saved color buttons in the palette.
+
+### Step 2: Theme Updates
+
+The `loadSavedColor()` function is called:
+
+```tsx
+function loadSavedColor(
+  theme: { [key: string]: ThemeType },
+  color: string,
+  mode: string
+) {
+  setTheme(themes, color, mode);
+  props.refreshColors();
+}
+```
+
+### Step 3: Color Applied
+
+The color is applied to the current mode's theme and the color wheel updates to show the selected color.
+
+</Steps>
+
+## Fetching Saved Colors on Startup
+
+Saved colors are automatically loaded when the extension opens in `Popup.tsx:94-106`:
+
+```tsx
+useEffect(() => {
+  const getSavedColors = async () => {
+    let result = await storage.get('savedColors');
+    console.log('saved colors from storage is', result.savedColors);
+    if (result == null) {
+      setSavedColors([]);
+    } else {
+      const colorRegex = /#[0-9a-fA-F]{6}/g;
+      setSavedColors(result.savedColors.match(colorRegex));
+    }
+  };
+  getSavedColors();
+}, []);
+```
+
+<Info>
+The function uses a regex pattern to extract valid hex color codes from the stored string.
+</Info>
+
+## Styling Saved Colors
+
+Saved color buttons are styled in `popup.css:100-109`:
+
+```css
+.savedColors {
+  border: 2px solid var(--flip-color);
+  color: white;
+  padding: 20px 20px;
+  text-align: center;
+  text-decoration: none;
+  display: inline-block;
+  font-size: 5px;
+  margin: 4px 2px;
+  cursor: pointer;
+}
+```
+
+<Tip>
+The border color automatically flips between black and white based on the current background color for visibility.
+</Tip>
+
+## Storage Synchronization
+
+The component automatically syncs saved colors to storage in `Popup.tsx:108-110`:
+
+```tsx
+useEffect(() => {
+  storage.set({ savedColors: JSON.stringify(savedColors) });
+}, [savedColors]);
+```
+
+<Warning>
+This effect runs whenever the savedColors state changes, ensuring your palette is always saved.
+</Warning>
+
+## Features Overview
+
+<CardGroup>
+
+<Card
+  title="Save Colors"
+  icon="plus"
+>
+Click the '+' button to save any color you've selected on the wheel.
+</Card>
+
+<Card
+  title="Load Colors"
+  icon="rotate-ccw"
+>
+Click any saved color button to instantly apply it to your theme.
+</Card>
+
+<Card
+  title="Auto-Sync"
+  icon="sync"
+>
+Colors are automatically saved to storage and restored on next launch.
+</Card>
+
+<Card
+  title="Mode-Aware"
+  icon="sun-moon"
+>
+Colors are loaded with the current mode context for seamless switching.
+</Card>
+
+</CardGroup>
+
+<Note>
+There is no explicit limit on the number of saved colors, but practical use suggests keeping it under 20-30 colors for optimal performance.
+</Note>

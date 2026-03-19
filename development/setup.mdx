@@ -1,0 +1,92 @@
+
+# Setup
+
+Get started with the extension development environment by following these steps.
+
+<Steps>
+
+### Prerequisites
+
+Before you begin, make sure you have the following installed:
+
+- **Node.js** (v14 or higher)
+- **npm** or **yarn** package manager
+- **Git** for version control
+- A modern browser for testing (Chrome, Firefox, Opera, or Edge)
+
+<Tip>
+We recommend using **yarn** for faster dependency installation, but npm works equally well.
+</Tip>
+
+### Clone the Repository
+
+Clone the extension repository to your local machine:
+
+```bash
+git clone https://github.com/ehcaw/colorme.git
+```
+
+Navigate into the project directory:
+
+```bash
+cd colorme
+```
+
+### Install Dependencies
+
+Install the required development dependencies using your preferred package manager:
+
+<CodeGroup>
+
+```bash
+npm install
+```
+
+```bash yarn
+yarn install
+```
+
+</CodeGroup>
+
+This will install all the necessary packages including:
+- React and React DOM
+- Webpack and its loaders
+- TypeScript and its type definitions
+- Extension-specific libraries (webextension-polyfill)
+- Development tools (ESLint, Prettier)
+
+<Warning>
+The first installation may take a few minutes as it downloads all dependencies.
+</Warning>
+
+### Development Environment Setup
+
+Your development environment is now ready! The project uses:
+
+- **TypeScript** for type-safe code
+- **Webpack** for bundling and hot module replacement
+- **Sass** for styling
+- **ESLint** for code quality
+- **Prettier** for code formatting
+
+### Next Steps
+
+Now that your environment is set up, you can:
+
+- [Build the extension](/development/building) for production or testing
+- [Run locally](/development/running-locally) with live reload
+- Start customizing the extension for your needs
+
+<CardGroup cols={2}>
+
+<Card title="Quick Start" icon="rocket">
+Ready to start developing? Run `yarn dev:chrome` to start development mode for Chrome with live reload.
+</Card>
+
+<Card title="Troubleshooting" icon="help-circle">
+If you encounter any issues, check that Node.js version is 14+ and all dependencies installed successfully.
+</Card>
+
+</CardGroup>
+
+</Steps>

@@ -1,97 +1,83 @@
 ---
-title: "Introduction"
-description: "Welcome to the new home for your documentation"
+title: "ColorMe"
+description: "A browser extension that lets you customize the color of your browser and explore color theory with a color wheel"
 ---
 
-## Setting up
+# ColorMe
 
-Get your documentation site up and running in minutes.
+Transform your browser experience with personalized colors. ColorMe is a browser extension that gives you complete control over your browser's theme, letting you explore color theory and create the perfect visual environment for your browsing sessions.
 
-<Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
->
-  Follow our three step quickstart guide.
-</Card>
+## Key Features
 
-## Make it yours
-
-Design a docs site that looks great and empowers your users.
-
-<Columns cols={2}>
-  <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
+<CardGroup cols={2}>
+  <Card title="Interactive Color Wheel" icon="palette" href="/features/color-wheel">
+    Select any color using an intuitive color wheel with real-time preview
   </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
+  <Card title="Light/Dark Mode Toggle" icon="moon" href="/features/light-dark-mode">
+    Maintain separate color schemes for day and night browsing
   </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
+  <Card title="Save Favorite Colors" icon="bookmark" href="/features/saved-colors">
+    Build a collection of go-to colors and switch between them instantly
   </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
+  <Card title="Real-time Updates" icon="refresh-cw" href="/features/color-wheel">
+    See changes instantly as you adjust the color picker
   </Card>
-</Columns>
+  <Card title="Multi-Browser Support" icon="browser" href="/features/browser-support">
+    Works seamlessly across Chrome, Firefox, Opera, and Edge
+  </Card>
+  <Card title="Color Theory Exploration" icon="rainbow" href="/features/color-wheel">
+    Experiment with CMYK conversions and color relationships
+  </Card>
+</CardGroup>
 
-## Create beautiful pages
+## Get Started Quickly
 
-Everything you need to create world-class documentation.
+<Steps>
+  <Step title="Install the extension">
+    Download and install ColorMe for your preferred browser from the [GitHub repository](https://github.com/ehcaw/colorme)
+  </Step>
+  <Step title="Open the popup">
+    Click the ColorMe icon in your browser toolbar to open the color picker
+  </Step>
+  <Step title="Choose your color">
+    Use the color wheel to select a color, then toggle between light and dark modes
+  </Step>
+  <Step title="Save your favorites">
+    Click the <code>+</code> button to save colors you love and build your custom palette
+  </Step>
+</Steps>
 
-<Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
-  </Card>
-  <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
-  >
-    Add sample code to demonstrate how to use your product.
-  </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
-  </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
-  </Card>
-</Columns>
+## How It Works
 
-## Need inspiration?
+ColorMe uses the browser's native theme API to instantly update your browser's frame colors. When you select a color on the wheel, the extension captures the hex value and applies it to your current mode (day or night). Your preferences are saved locally, so your favorite colors are always available.
 
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>
+<Info>
+ColorMe stores your saved colors and mode preferences in your browser's local storage, ensuring they persist across sessions without any external servers or cloud services.
+</Info>
+
+## Browser Compatibility
+
+ColorMe supports all major modern browsers:
+
+<Tabs>
+  <Tab title="Firefox">
+    Tested and fully functional. Load the extension through `about:debugging`
+  </Tab>
+  <Tab title="Chrome">
+    Build and load through `chrome://extensions` in Developer Mode
+  </Tab>
+  <Tab title="Opera">
+    Uses the same Chrome extension format, load through `opera://extensions`
+  </Tab>
+  <Tab title="Edge">
+    Compatible extension available through Edge's extension marketplace
+  </Tab>
+</Tabs>
+
+## Contribute
+
+ColorMe is open source and maintained by the community. Check out the [GitHub repository](https://github.com/ehcaw/colorme) to report issues, request features, or contribute code.
+
+<Tip>
+For detailed installation instructions, configuration options, and troubleshooting help, explore the documentation sections in the sidebar.
+</Tip>

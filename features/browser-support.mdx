@@ -1,0 +1,286 @@
+---
+description: Browser compatibility and platform-specific features
+---
+
+# Browser Support
+
+Color Me! is a cross-browser extension built with React and TypeScript, supporting major modern browsers through the WebExtension API.
+
+<Info>
+The extension uses the `webextension-polyfill-ts` library for cross-browser compatibility.
+</Info>
+
+## Supported Browsers
+
+The extension is built for the following browsers, as defined in the package.json build scripts:
+
+<Tabs>
+<Tab title="Chrome">
+- Build command: `npm run build:chrome` or `npm run dev:chrome`
+- Dev command: `npm run dev:chrome`
+- Upload command: `npm run upload:chrome`
+</Tab>
+
+<Tab title="Firefox">
+- Build command: `npm run build:firefox` or `npm run dev:firefox`
+- Dev command: `npm run dev:firefox`
+- Upload command: `npm run upload:firefox`
+</Tab>
+
+<Tab title="Opera">
+- Build command: `npm run build:opera` or `npm run dev:opera`
+- Dev command: `npm run dev:opera`
+- Upload command: `npm run upload:opera`
+</Tab>
+
+<Tab title="Edge">
+- Build command: `npm run build:edge` or `npm run dev:edge`
+- Dev command: `npm run dev:edge`
+- Upload command: `npm run upload:edge`
+</Tab>
+
+</Tabs>
+
+## Build Commands
+
+<CardGroup>
+
+<Card
+  title="Development Build"
+  icon="code"
+>
+```bash
+npm run dev:<browser>
+```
+
+Creates an optimized development build for hot reloading.
+</Card>
+
+<Card
+  title="Production Build"
+  icon="box"
+>
+```bash
+npm run build:<browser>
+```
+
+Creates a minified production build ready for distribution.
+</Card>
+
+<Card
+  title="All Browsers"
+  icon="layers"
+>
+```bash
+npm run build
+```
+
+Builds for Chrome, Firefox, Opera, and Edge simultaneously.
+</Card>
+
+</CardGroup>
+
+## Cross-Browser API
+
+The extension uses the `webextension-polyfill-ts` library to ensure cross-browser API compatibility:
+
+```tsx
+import { browser } from 'webextension-polyfill-ts';
+
+export async function changeMode(theme: { [key: string]: any }, mode: string) {
+  browser.theme.update(theme[mode]);
+}
+```
+
+<Tip>
+The polyfill automatically translates between Chrome's `chrome.*` API and Firefox's `browser.*` API.
+</Tip>
+
+## Theme API
+
+The extension uses the Browser Theme API to apply colors:
+
+```tsx
+browser.theme.update(theme[mode]);
+```
+
+<Note>
+The Theme API is supported in Chrome 63+, Firefox 57+, and Edge 79+.
+</Note>
+
+## Browser-Specific Considerations
+
+### Storage Implementation
+
+The extension includes a storage availability check in `background_script.ts:71-93`:
+
+```tsx
+function storageAvailable(type: string) {
+  try {
+    let storage: Storage = (window as any)[type];
+    const x = '__storage_test__';
+    storage.setItem(x, x);
+    storage.removeItem(x);
+    return true;
+  } catch (e) {
+    return (
+      e instanceof DOMException &&
+      // everything except Firefox
+      (e.code === 22 ||
+        // Firefox
+        e.code === 1014 ||
+        // everything except Firefox
+        e.name === 'QuotaExceededError' ||
+        // Firefox
+        e.name === 'NS_ERROR_DOM_QUOTA_REACHED')
+    );
+  }
+}
+```
+
+<Warning>
+Firefox uses different error codes (1014, NS_ERROR_DOM_QUOTA_REACHED) compared to other browsers for quota errors.
+</Warning>
+
+### CSS Compatibility
+
+The extension uses CSS with vendor prefixes for cross-browser compatibility:
+
+```css
+.slider {
+  -webkit-transition: 0.4s;
+  transition: 0.4s;
+}
+
+input:checked + .slider:before {
+  -webkit-transform: translateX(14px);
+  -ms-transform: translateX(14px);
+  transform: translateX(14px);
+}
+```
+
+<Tip>
+The `-webkit-` prefixes ensure compatibility with older WebKit-based browsers, while `-ms-` supports older Edge versions.
+</Tip>
+
+## Build Process
+<Tabs>
+<Tab title="Development">
+
+```bash
+npm run dev:chrome
+```
+
+- Sets `NODE_ENV=development`
+- Sets `TARGET=chrome`
+- Enables source maps
+- Disables code minification
+- Faster build times for iteration
+
+</Tab>
+
+<Tab title="Production">
+
+```bash
+npm run build:chrome
+```
+
+- Sets `NODE_ENV=production`
+- Sets `TARGET=chrome`
+- Enables code minification (Terser)
+- Removes development tools
+- Optimized file sizes
+
+</Tab>
+
+</Tabs>
+
+## Webpack Configuration
+
+The extension uses Webpack with browser-specific build targets:
+
+```json
+"scripts": {
+  "dev:chrome": "cross-env NODE_ENV=development TARGET=chrome webpack",
+  "dev:firefox": "cross-env NODE_ENV=development TARGET=firefox webpack",
+  "build:chrome": "cross-env NODE_ENV=production TARGET=chrome webpack"
+}
+```
+
+<Note>
+The `cross-env` package ensures environment variables work across different operating systems.
+</Note>
+
+## TypeScript Support
+
+The project includes TypeScript definitions for browser APIs:
+
+```json
+"@types/chrome": "^0.0.244",
+"@types/node": "^20.5.8"
+```
+
+<Info>
+These type definitions provide autocomplete and type checking for browser-specific APIs.
+</Info>
+
+## Platform-Specific Features
+
+<Info>
+
+**Feature availability by browser:**
+
+- **Theme API**: Chrome 63+, Firefox 57+, Edge 79+
+- **Local Storage**: Available in all modern browsers
+- **React 18.2.0**: Supported in all browsers with ES6 support
+- **Color Wheel**: Canvas-based, requires modern browser support
+
+</Info>
+
+## Limitations
+
+Older versions of Safari (less than 15.4) have limited WebExtension support. Firefox Mobile has some Theme API restrictions. Private browsing mode may restrict storage access in some browsers. Extension permissions must be granted by the user.
+
+## Testing
+
+For comprehensive browser testing, use the build-specific commands:
+
+```bash
+# Build for specific browser
+npm run build:chrome
+npm run build:firefox
+npm run build:opera
+npm run build:edge
+
+# Or build all at once
+npm run build
+```
+
+<CardGroup>
+
+<Card
+  title="Chrome DevTools"
+  icon="inspect"
+>
+Use Chrome's built-in extension developer tools for debugging
+</Card>
+
+<Card
+  title="Firefox Debugger"
+  icon="bug"
+>
+Firefox provides specific WebExtension debugging tools
+</Card>
+
+<Card
+  title="Edge DevTools"
+  icon="wrench"
+>
+Edge shares the same extension architecture as Chrome
+</Card>
+
+</CardGroup>
+
+<Note>
+Always test the extension in multiple browsers before distribution to ensure consistent behavior across platforms.
+</Note>

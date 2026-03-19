@@ -1,0 +1,256 @@
+---
+description: Learn how to resolve common issues with the ColorMe extension.
+---
+
+
+# Troubleshooting
+
+Find solutions to common issues you might encounter with ColorMe.
+
+## Extension Not Loading Properly
+
+If the extension doesn't load when you click the toolbar icon:
+
+<Accordion type="single">
+  <AccordionItem value="1">
+    <AccordionTrigger>Check permissions</AccordionTrigger>
+    <AccordionContent>
+      ColorMe requires **storage** and **theme** permissions to function. To verify:
+
+      1. Go to your browser's extension management page
+      2. Find ColorMe and click on **Details** or **Preferences**
+      3. Ensure "Manage your apps, extensions and themes" is enabled
+      4. Verify that theme and storage permissions are granted
+
+      <Warning>
+        Without proper permissions, the extension cannot save colors or update your browser theme.
+      </Warning>
+    </AccordionContent>
+  </AccordionItem>
+
+  <AccordionItem value="2">
+    <AccordionTrigger>Reload the extension</AccordionTrigger>
+    <AccordionContent>
+      Sometimes a simple reload can resolve loading issues:
+
+      1. Navigate to your browser's extension page (Extensions > Manage Extensions)
+      2. Toggle ColorMe **off** and then **on** again
+      3. Alternatively, click the **Reload** button if available
+    </AccordionContent>
+  </AccordionItem>
+
+  <AccordionItem value="3">
+    <AccordionTrigger>Clear browser cache</AccordionTrigger>
+    <AccordionContent>
+      Corrupted cache data can prevent the extension from loading:
+
+      1. Clear your browser's cache and cookies
+      2. Restart your browser
+      3. Try loading ColorMe again
+    </AccordionContent>
+  </AccordionItem>
+</Accordion>
+
+## Color Not Updating
+
+When you select a color on the wheel but it doesn't apply to your browser:
+
+<Accordion type="single">
+  <AccordionItem value="1">
+    <AccordionTrigger>Verify theme update</AccordionTrigger>
+    <AccordionContent>
+      The extension uses the `browser.theme.update()` API. If it's not working:
+
+      1. Check that you have a stable internet connection
+      2. Wait a few seconds for the color wheel to finish processing
+      3. Try selecting a different color to see if any color changes work
+
+      If colors work intermittently, it may be a temporary browser API issue.
+    </AccordionContent>
+  </AccordionItem>
+
+  <AccordionItem value="2">
+    <AccordionTrigger>Check the color wheel</AccordionTrigger>
+    <AccordionContent>
+      Ensure the color wheel is fully responsive:
+
+      1. Click and drag the color wheel handle
+      2. Verify the **Hex** value displayed changes as you move the wheel
+      3. If the hex value doesn't update, try refreshing the extension popup
+    </AccordionContent>
+  </AccordionItem>
+
+  <AccordionItem value="3">
+    <AccordionTrigger>Switch modes</AccordionTrigger>
+    <AccordionContent>
+      The color applies to the current mode (light/dark):
+
+      1. Toggle between **light** and **dark** mode using the switch
+      2. Select a color while in each mode
+      3. Confirm the theme updates accordingly
+
+      <Note>
+        Light mode colors are saved separately from dark mode colors.
+      </Note>
+    </AccordionContent>
+  </AccordionItem>
+</Accordion>
+
+## Mode Toggle Not Working
+
+If the light/dark switch doesn't change your theme:
+
+<Accordion type="single">
+  <AccordionItem value="1">
+    <AccordionTrigger>Wait for the effect</AccordionTrigger>
+    <AccordionContent>
+      Mode switching involves:
+
+      1. Updating the background script via `changeMode()`
+      2. Changing the stored mode in browser storage
+      3. Applying the new theme with `browser.theme.update()`
+
+      Try waiting 1-2 seconds after clicking the switch for the color to apply.
+    </AccordionContent>
+  </AccordionItem>
+
+  <AccordionItem value="2">
+    <AccordionTrigger>Check browser storage</AccordionTrigger>
+    <AccordionContent>
+      The mode is saved in browser storage. To verify:
+
+      1. Open your browser's Developer Tools (F12)
+      2. Go to the **Application** or **Storage** tab
+      3. Check **Extension Storage** or **Local Storage** for a "mode" key
+      4. If it's missing, try toggling the mode again
+    </AccordionContent>
+  </AccordionItem>
+
+  <AccordionItem value="3">
+    <AccordionTrigger>Inspect the checkbox state</AccordionTrigger>
+    <AccordionContent>
+      The mode toggle uses a checkbox element:
+
+      1. Open the Developer Console while the popup is open
+      2. Check if there are any console errors related to the checkbox
+      3. If errors appear, try refreshing the extension popup by closing and reopening it
+    </AccordionContent>
+  </AccordionItem>
+</Accordion>
+
+## Saved Colors Not Persisting
+
+When your saved colors disappear after restarting the browser:
+
+<Accordion type="single">
+  <AccordionItem value="1">
+    <AccordionTrigger>Check storage availability</AccordionTrigger>
+    <AccordionContent>
+      The extension first checks if storage is available using `storageAvailable()`. If this fails:
+
+      1. Check your browser's privacy settings
+      2. Ensure the extension has permission to use **storage**
+      3. Try in a different browser profile to rule out profile-specific issues
+
+      <Warning>
+        Some browsers disable storage in private windows. Try using ColorMe in a normal window.
+      </Warning>
+    </AccordionContent>
+  </AccordionItem>
+
+  <AccordionItem value="2">
+    <AccordionTrigger>Verify storage quota</AccordionTrigger>
+    <AccordionContent>
+      The `storageAvailable()` function checks for quota exceeded errors (code 22 or 1014). If you're hitting storage limits:
+
+      1. Clear some saved colors (delete from the color list)
+      2. The extension limits saved colors to 42 entries
+      3. If you've reached this limit, remove some old colors to save new ones
+    </AccordionContent>
+  </AccordionItem>
+
+  <AccordionItem value="3">
+    <AccordionTrigger>Check storage type</AccordionTrigger>
+    <AccordionContent>
+      ColorMe uses `storage.sync` if available, falling back to `storage.local`:
+
+      - **storage.sync**: Syncs across devices and browser sessions
+      - **storage.local**: Only persists locally
+
+      If colors aren't syncing across devices, your browser may not support `storage.sync`.
+
+      <Tip>
+        Firefox supports `storage.sync` with a Firefox account. Chrome supports it with Google account sync enabled.
+      </Tip>
+    </AccordionContent>
+  </AccordionItem>
+</Accordion>
+
+## Browser-Specific Issues
+
+<Accordion type="single">
+  <AccordionItem value="firefox">
+    <AccordionTrigger>Firefox</AccordionTrigger>
+    <AccordionContent>
+      **Firefox is the primary supported browser.** If you experience issues:
+
+      1. Make sure you're using Firefox 60 or later (required for manifest V3)
+      2. Enable **Theme** permissions in about:addons
+      3. Check that the extension is allowed in private browsing (if using it)
+      4. Verify no theme conflicts with other extensions
+    </AccordionContent>
+  </AccordionItem>
+
+  <AccordionItem value="chrome">
+    <AccordionTrigger>Chrome</AccordionTrigger>
+    <AccordionContent>
+      Chrome is available as a build target but **untested**:
+
+      1. Load the extension from `colorme/dev/chrome` folder
+      2. Enable Developer Mode in chrome://extensions
+      3. Click **Load unpacked** and select the folder
+      4. If colors don't apply, check Chrome's theme permissions
+
+      <Note>
+        The extension may work in Chrome, but it hasn't been extensively tested. Report issues if you encounter bugs.
+      </Note>
+    </AccordionContent>
+  </AccordionItem>
+
+  <AccordionItem value="opera">
+    <AccordionTrigger>Opera</AccordionTrigger>
+    <AccordionContent>
+      Opera is available as a build target but **untested**:
+
+      1. Similar to Chrome, load from `colorme/dev/opera`
+      2. Enable Developer Mode in opera://extensions
+      3. Test the extension functionality
+    </AccordionContent>
+  </AccordionItem>
+
+  <AccordionItem value="edge">
+    <AccordionTrigger>Microsoft Edge</AccordionTrigger>
+    <AccordionContent>
+      Edge is available as a build target but **untested**:
+
+      1. Follow Microsoft's official Edge extension loading guide
+      2. Edge uses Chrome-compatible extensions
+      3. Load the extension and verify compatibility
+    </AccordionContent>
+  </AccordionItem>
+</Accordion>
+
+## Still Having Issues?
+
+If you've tried the above solutions and the problem persists:
+
+1. Check the **Browser Console** for error messages (Ctrl+Shift+J or Cmd+Option+J)
+2. Look for errors related to "ColorMe" or the extension ID
+3. Report the issue with:
+   - Your browser and version
+   - Steps to reproduce the problem
+   - Any error messages from the console
+
+<Tip>
+  Creating a new browser profile and testing ColorMe there can help determine if the issue is profile-specific.
+</Tip>

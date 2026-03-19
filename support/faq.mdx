@@ -1,0 +1,252 @@
+---
+description: Frequently asked questions about the ColorMe extension.
+---
+
+
+# FAQ
+
+Find answers to common questions about ColorMe.
+
+## General Questions
+
+<Accordion type="single">
+  <AccordionItem value="browsers">
+    <AccordionTrigger>What browsers are supported?</AccordionTrigger>
+    <AccordionContent>
+      ColorMe currently supports:
+
+      - **Firefox** (tested and fully supported)
+      - Chrome (available as build target, untested)
+      - Opera (available as build target, untested)
+      - Microsoft Edge (available as build target, untested)
+
+      The extension uses the WebExtension API, which is compatible with Chromium-based browsers and Firefox. While Firefox is the primary tested platform, other browsers should work with the appropriate build.
+
+      <Note>
+        Firefox works well out of the box. For other browsers, you may need to build the extension for that specific browser using `npm run build:{browser}` or `yarn build:{browser}`.
+      </Note>
+    </AccordionContent>
+  </AccordionItem>
+
+  <AccordionItem value="colors-saved">
+    <AccordionTrigger>How are colors saved?</AccordionTrigger>
+    <AccordionContent>
+      ColorMe saves your settings using browser storage:
+
+      - **Current mode**: Saved as the `mode` key
+      - **Saved colors**: Stored as a JSON string under the `savedColors` key
+      - **Light mode color**: Saved to the `day` key in localStorage
+      - **Dark mode color**: Saved to the `night` key in localStorage
+
+      The extension attempts to use `storage.sync` first, which syncs your settings across devices and browsers. If that's not available, it falls back to `storage.local` for local-only persistence.
+
+      Light and dark colors are saved independently, so you can have different colors for each mode.
+    </AccordionContent>
+  </AccordionItem>
+
+  <AccordionItem value="privacy">
+    <AccordionTrigger>What about privacy and data storage?</AccordionTrigger>
+    <AccordionContent>
+      ColorMe is designed with privacy in mind:
+
+      - **Local storage**: All your colors are stored on your device
+      - **No tracking**: The extension doesn't collect usage data or analytics
+      - **No external servers**: No data is sent to third-party servers
+      - **Storage encryption**: If using `storage.sync`, your data uses the browser's built-in sync encryption
+
+      The extension only requests the minimum permissions needed:
+      - **storage**: To save your colors and mode preferences
+      - **theme**: To update your browser's appearance
+      - **tabs**: For internal tab management
+
+      Your color choices and saved colors remain private and are never shared with anyone.
+    </AccordionContent>
+  </AccordionItem>
+
+  <AccordionItem value="permissions">
+    <AccordionTrigger>What permissions are required?</AccordionTrigger>
+    <AccordionContent>
+      ColorMe requires these permissions:
+
+      - **storage**: Required to save your colors, mode, and settings
+      - **theme**: Required to update your browser's appearance
+      - **tabs**: Required for internal tab management functionality
+
+      The extension also requests host permissions for:
+      - `http://*/*` and `https://*/*`
+
+      These allow the extension to inject content scripts if needed. The extension does not access your browsing history or personal data beyond storing your color preferences.
+
+      <Warning>
+        If you deny storage permissions, the extension won't be able to save your colors, and they will reset when you restart the browser.
+      </Warning>
+    </AccordionContent>
+  </AccordionItem>
+</Accordion>
+
+## Configuration & Usage
+
+<Accordion type="single">
+  <AccordionItem value="many-colors">
+    <AccordionTrigger>How many colors can I save?</AccordionTrigger>
+    <AccordionContent>
+      You can save up to **42 colors** at once. When you reach this limit:
+
+      - The extension will not add new colors beyond the 42nd
+      - You can remove existing colors to make room for new ones
+      - Saved colors are displayed as clickable color swatches in the popup
+
+      This limit helps prevent storage quota issues and keeps the interface manageable.
+    </AccordionContent>
+  </AccordionItem>
+
+  <AccordionItem value="light-dark-separate">
+    <AccordionTrigger>Do light and dark modes have separate colors?</AccordionTrigger>
+    <AccordionContent>
+      Yes! ColorMe maintains separate colors for each mode:
+
+      - **Light mode** colors are saved independently
+      - **Dark mode** colors are saved independently
+
+      When you toggle between modes, the extension remembers the last color saved for each mode and applies it automatically. If you haven't set a color for a mode yet, it uses defaults:
+      - Light mode: `#ffffff` (white)
+      - Dark mode: `#000000` (black)
+
+      <Tip>
+      Use the toggle switch to switch modes, then select the color you want for that mode. Both will be saved separately.
+      </Tip>
+    </AccordionContent>
+  </AccordionItem>
+
+  <AccordionItem value="hex-input">
+    <AccordionTrigger>Can I enter a hex code directly?</AccordionTrigger>
+    <AccordionContent>
+      ColorMe uses an interactive color wheel interface. To select a color:
+
+      1. Click and drag on the wheel to choose your hue
+      2. Move the handle to adjust saturation and brightness
+      3. The hex code updates automatically as you select colors
+
+      Currently, there's no direct hex code input field. However, the color wheel lets you pick any color precisely, and the hex value is shown in real-time so you can see exactly what you're selecting.
+    </AccordionContent>
+  </AccordionItem>
+</Accordion>
+
+## Troubleshooting
+
+<Accordion type="single">
+  <AccordionItem value="not-applying">
+    <AccordionTrigger>Why isn't my color applying?</AccordionTrigger>
+    <AccordionContent>
+      If your color isn't applying to the browser:
+
+      1. **Check the mode**: Make sure you're in the correct mode (light vs. dark)
+      2. **Wait a moment**: Theme updates sometimes take a second or two
+      3. **Verify permissions**: Ensure the extension has theme permission
+      4. **Try a different color**: Test if any color changes work
+      5. **Check the console**: Open Developer Console (F12) to see if there are errors
+
+      The most common issue is that the color for the current mode hasn't been saved yet. Select a color and watch for the theme update to confirm it applied.
+    </AccordionContent>
+  </AccordionItem>
+
+  <AccordionItem value="private-browsing">
+    <AccordionTrigger>Does ColorMe work in private browsing?</AccordionTrigger>
+    <AccordionContent>
+      This depends on your browser's privacy settings:
+
+      - **Firefox**: Extensions can be allowed in private windows globally. ColorMe will work if extensions are enabled in private browsing mode.
+      - **Chrome**: Extensions are blocked in incognito by default. You need to explicitly allow extensions in incognito mode for each extension.
+      - **Opera**: Similar to Chrome, requires explicit permission.
+      - **Edge**: Similar to Chrome, requires explicit permission.
+
+      <Note>
+        Storage behavior may differ in private browsing mode. Some browsers don't persist storage between private sessions.
+      </Note>
+    </AccordionContent>
+  </AccordionItem>
+</Accordion>
+
+## Uninstalling
+
+<Accordion type="single">
+  <AccordionItem value="uninstall">
+    <AccordionTrigger>How do I uninstall the extension?</AccordionTrigger>
+    <AccordionContent>
+      To uninstall ColorMe:
+
+      **Firefox:**
+      1. Go to **about:addons** or click the menu and select **Extensions & Themes**
+      2. Find **ColorMe** in the list
+      3. Click the **...** menu and select **Remove**
+
+      **Chrome/Edge/Opera:**
+      1. Go to `chrome://extensions` or `edge://extensions` or `opera://extensions`
+      2. Find **ColorMe** in the list
+      3. Click **Remove** or the trash icon
+      4. Confirm the removal
+
+      Your saved colors and settings will be removed along with the extension. If you reinstall ColorMe later, you'll start fresh with no saved colors.
+
+      <Warning>
+      Uninstalling will delete all your saved colors and preferences. There's no way to recover this data after uninstallation.
+      </Warning>
+    </AccordionContent>
+  </AccordionItem>
+
+  <AccordionItem value="data-cleanup">
+    <AccordionTrigger>What happens to my data after uninstalling?</AccordionTrigger>
+    <AccordionContent>
+      When you uninstall ColorMe:
+
+      - All saved colors are deleted
+      - Your light and dark mode preferences are removed
+      - Browser storage entries for the extension are cleared
+      - Any synced data is removed from your browser sync storage
+
+      The extension cannot retain or recover your data after uninstallation. If you reinstall ColorMe, you'll need to re-save your colors from scratch.
+
+      <Tip>
+      If you want to keep a backup of your favorite colors, write down the hex codes before uninstalling.
+      </Tip>
+    </AccordionContent>
+  </AccordionItem>
+</Accordion>
+
+## More Help
+
+<CardGroup cols={2}>
+  <Card
+    title="Need more help?"
+    subtitle="Check the troubleshooting guide for detailed solutions"
+    href="/support/troubleshooting"
+    icon="wrench"
+  />
+  <Card
+    title="Report a bug"
+    subtitle="Found an issue? Report it on GitHub"
+    href="https://github.com/ehcaw/colorme/issues"
+    icon="bug"
+  />
+</CardGroup>
+
+<Accordion type="single">
+  <AccordionItem value="github-issues">
+    <AccordionTrigger>Where can I report bugs or suggest features?</AccordionTrigger>
+    <AccordionContent>
+      To report issues or suggest improvements:
+
+      1. Visit the GitHub repository: [https://github.com/ehcaw/colorme](https://github.com/ehcaw/colorme)
+      2. Click on **Issues**
+      3. Click **New Issue** to create a new bug report or feature request
+
+      When reporting a bug, please include:
+      - Your browser and version
+      - Steps to reproduce the problem
+      - Expected vs. actual behavior
+      - Any error messages from the browser console
+
+      The project is open source, and feedback helps improve ColorMe for everyone!
+    </AccordionContent>
+  </AccordionItem>
+</Accordion>

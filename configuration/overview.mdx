@@ -1,0 +1,71 @@
+---
+
+description: Understanding the configuration system architecture and settings management.
+---
+
+
+# Configuration Overview
+
+The configuration system manages all application settings through a centralized theme and storage architecture. This allows users to customize browser themes with day/night modes and save their favorite colors for quick access.
+
+## Core Components
+
+<CardGroup>
+  <Card title="Theme Management" icon="palette">
+    Centralized theme objects with day and night modes that update browser appearance dynamically.
+  </Card>
+  <Card title="Storage Layer" icon="database">
+    Browser storage abstraction using webextension-polyfill with automatic fallback to local storage.
+  </Card>
+  <Card title="State Synchronization" icon="sync">
+    React hooks maintain application state in sync with persistent storage.
+  </Card>
+</CardGroup>
+
+## Configuration Flow
+
+<Callout type="info">
+  The configuration system follows a reactive pattern where state changes automatically trigger theme updates and storage persistence.
+</Callout>
+
+### Initialization Flow
+
+1. Application loads → Fetches saved mode from storage
+2. Retrieves theme colors for current mode
+3. Fetches saved colors list
+4. Applies theme to browser and UI
+
+### Runtime Updates
+
+1. User interacts with color picker → Hex value changes
+2. Component updates theme object and calls browser.theme.update()
+3. State persists to storage automatically
+4. UI reflects new theme immediately
+
+## Settings Hierarchy
+
+```typescript
+// Top-level configuration structure
+Configuration
+├── Mode (day | night)
+├── Theme Colors
+│   ├── Day Frame Color
+│   └── Night Frame Color
+└── Saved Colors (array of hex values)
+```
+
+## Key Functions
+
+The configuration system exposes these primary functions for managing settings:
+
+| Function | Purpose | Location |
+|----------|---------|----------|
+| `setTheme` | Updates theme and persists to localStorage | `background_script.ts:50` |
+| `changeMode` | Switches between day/night modes | `background_script.ts:44` |
+| `updateColor` | Updates color for current theme mode | `background_script.ts:30` |
+| `storage.get/set` | Reads/writes configuration data | `storage.ts` |
+
+## Related Documentation
+
+- [Theme Settings](./theme-settings) - Detailed theme configuration options
+- [Storage](./storage) - Storage utility and data persistence

@@ -1,0 +1,175 @@
+---
+
+description: Configuring themes, color settings, and the theme objects structure.
+---
+
+
+# Theme Settings
+
+Themes control the visual appearance of the browser frame and can be configured for both day and night modes. The theme system uses the browser's native theme API for seamless integration.
+
+## ThemeType Interface
+
+All themes adhere to the `ThemeType` interface, which defines the structure for theme configuration:
+
+```typescript
+interface ThemeType {
+  colors: {
+    frame: ThemeColor | undefined;
+  };
+}
+```
+
+<Callout type="warning">
+  The `frame` property corresponds to the browser's frame color. Additional theme properties can be added following the [Browser Theme API specification](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/API/theme/Theme).
+</Callout>
+
+## Theme Objects
+
+The application maintains theme objects for both day and night modes. These objects are stored locally and can be customized independently.
+
+```typescript
+export const themes: { [key: string]: ThemeType } = {
+  day: {
+    colors: {
+      frame: storageAvailable('localStorage')
+        ? localStorage.getItem('day') ?? undefined
+        : '#ffffff',
+    },
+  },
+  night: {
+    colors: {
+      frame: storageAvailable('localStorage')
+        ? localStorage.getItem('night') ?? ''
+        : '000000',
+    },
+  },
+};
+```
+
+## Updating Themes
+
+<Tabs items={['Day Mode', 'Night Mode']}>
+  <Tab>
+    To update the day theme color, the system modifies the day theme object and applies it:
+
+    ```typescript
+    function updateColor(theme: { [key: string]: any }, value: string, mode: string) {
+      const checkBox = document.getElementById('checkbox') as HTMLInputElement;
+      if (checkBox.checked) {
+        theme['day'].colors['frame'] = value;
+        console.log('light mode changed');
+      }
+    }
+    ```
+  </Tab>
+  <Tab>
+    To update the night theme color:
+
+    ```typescript
+    function updateColor(theme: { [key: string]: any }, value: string, mode: string) {
+      const checkBox = document.getElementById('checkbox') as HTMLInputElement;
+      if (!checkBox.checked) {
+        theme['night'].colors['frame'] = value;
+        console.log('changed night theme');
+      }
+    }
+    ```
+  </Tab>
+</Tabs>
+
+## Setting the Active Theme
+
+The `setTheme` function applies theme changes to the browser and persists them:
+
+```typescript
+export async function setTheme(
+  theme: { [key: string]: any },
+  value: string,
+  mode: string
+) {
+  if (theme[mode].colors['frame'] === value) {
+    console.log('theme is the same');
+    return;
+  }
+  currentTheme = theme;
+  updateColor(theme, value, mode);
+  browser.theme.update(theme[mode]);
+  localStorage.setItem('mode', mode);
+  document.body.style.backgroundColor = value;
+}
+```
+
+<Callout type="info">
+  The function checks if the new color matches the current color before applying changes, preventing unnecessary updates.
+</Callout>
+
+## Switching Modes
+
+Toggle between day and night modes using the `changeMode` function:
+
+```typescript
+export async function changeMode(theme: { [key: string]: any }, mode: string) {
+  browser.theme.update(theme[mode]);
+}
+```
+
+### Mode Switching in Practice
+
+Here's how mode switching is implemented in the popup component:
+
+```typescript
+const onClick = () => {
+  setMode((prevMode) => {
+    const newMode = prevMode === 'day' ? 'night' : 'day';
+    changeMode(themes, newMode);
+    setHex((themes[newMode] as any).colors.frame || '#FFFFFF');
+    document.body.style.backgroundColor = (themes[newMode] as any).colors.frame;
+    storage
+      .set({ mode: newMode })
+      .then(() => {
+        console.log('mode updated in storage', newMode);
+      })
+      .catch((err) => {
+        console.log('error setting mode in storage');
+      });
+    return newMode;
+  });
+};
+```
+
+## Color Validation
+
+The system validates storage availability before attempting to read theme colors:
+
+```typescript
+function storageAvailable(type: string) {
+  try {
+    let storage: Storage = (window as any)[type];
+    const x = '__storage_test__';
+    storage.setItem(x, x);
+    storage.removeItem(x);
+    return true;
+  } catch (e) {
+    return (
+      e instanceof DOMException &&
+      (e.code === 22 ||
+       e.code === 1014 ||
+       e.name === 'QuotaExceededError' ||
+       e.name === 'NS_ERROR_DOM_QUOTA_REACHED')
+    );
+  }
+}
+```
+
+## Theme Properties
+
+| Property | Type | Description |
+|----------|------|-------------|
+| `colors.frame` | `string \| undefined` | Browser frame color in hex format |
+| `mode` | `'day' \| 'night'` | Current active theme mode |
+
+## Related Documentation
+
+- [Configuration Overview](./overview) - System architecture
+- [Storage](./storage) - How theme data persists

@@ -1,0 +1,145 @@
+---
+description: Learn how the interactive color wheel works and converts colors
+---
+
+# Color Wheel
+
+The interactive color wheel is the core feature of Color Me!, allowing you to select and customize colors for your browser theme.
+
+## How the Color Wheel Works
+
+The color wheel uses the `ReinventedColorWheel` component to provide an intuitive color selection interface. When you select a color, it immediately updates the theme and displays the hexadecimal value.
+
+<Tip>
+The color wheel automatically adjusts the text color based on the background color for optimal readability.
+</Tip>
+
+## Component Configuration
+
+The color wheel is configured with the following parameters in `Popup.tsx:120-129`:
+
+```tsx
+<ReinventedColorWheel
+  hex={hex}
+  wheelDiameter={300}
+  wheelThickness={20}
+  handleDiameter={16}
+  wheelReflectsSaturation
+  onChange={({ hex }) => {
+    setHex(hex);
+  }}
+/>
+```
+
+**Configuration options:**
+- `wheelDiameter`: Size of the color wheel (300px)
+- `wheelThickness`: Thickness of the color ring (20px)
+- `handleDiameter`: Size of the selection handle (16px)
+- `wheelReflectsSaturation`: Reflects the current color saturation in the wheel
+
+## Color Selection Process
+
+<Steps>
+### Step 1: Select a Color
+
+Click or drag on the color wheel to select your desired color. The handle shows your current selection.
+
+### Step 2: View Hex Value
+
+The selected color's hexadecimal value is displayed immediately below the wheel.
+
+```tsx
+<div>
+  <p className="display-hex">Hex: {hex}</p>
+</div>
+```
+
+### Step 3: Apply to Theme
+
+The color automatically applies to your browser theme based on the current mode (day/night).
+
+</Steps>
+
+## Hex to CMYK Conversion
+
+<Info>
+The extension includes a custom `hex2cmyk()` conversion function to determine text color contrast for better readability.
+</Info>
+
+The conversion function in `Popup.tsx:177-206` handles the color space transformation:
+
+```tsx
+function hex2cmyk(hexCode: string) {
+  let rgbValues = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hexCode);
+  if (rgbValues == null) {
+    return;
+  }
+  let r = parseInt(rgbValues[1], 16);
+  let g = parseInt(rgbValues[2], 16);
+  let b = parseInt(rgbValues[3], 16);
+  let computedC = 0;
+  let computedM = 0;
+  let computedY = 0;
+  let computedK = 0;
+
+  // BLACK
+  if (r == 0 && g == 0 && b == 0) {
+    computedK = 1;
+    return { c: 0, m: 0, y: 0, k: 1 };
+  }
+
+  computedC = 1 - r / 255;
+  computedM = 1 - g / 255;
+  computedY = 1 - b / 255;
+  let minCMY = Math.min(computedC, Math.min(computedM, computedY));
+  computedC = Math.round(((computedC - minCMY) / (1 - minCMY)) * 100);
+  computedM = Math.round(((computedM - minCMY) / (1 - minCMY)) * 100);
+  computedY = Math.round(((computedY - minCMY) / (1 - minCMY)) * 100);
+  computedK = Math.round(minCMY * 100);
+
+  return { c: computedC, m: computedM, y: computedY, k: computedK };
+}
+```
+
+## Automatic Text Color Adjustment
+
+The extension automatically flips the text color between black and white based on the background color's brightness:
+
+```tsx
+useEffect(() => {
+  // If all black, flip color to white
+  if (hex == '#000000') {
+    document.documentElement.style.setProperty('--flip-color', 'white');
+    return;
+  }
+  // Grab hex and convert to cmyk
+  let cmyk = hex2cmyk(hex);
+  if (typeof cmyk !== 'undefined') {
+    // k is basically vertical distance for square color pickers
+    if (cmyk['k'] > 51) {
+      document.documentElement.style.setProperty('--flip-color', 'white');
+    } else {
+      document.documentElement.style.setProperty('--flip-color', 'black');
+    }
+  }
+}, [hex]);
+```
+
+<Note>
+When the black component (K) exceeds 51%, text changes to white for better contrast. Otherwise, text remains black.
+</Note>
+
+## Theme Updates
+
+When the color changes, the `setTheme()` function is triggered via a useEffect hook in `Popup.tsx:49-52`:
+
+```tsx
+useEffect(() => {
+  setTheme(themes, hex, mode);
+  console.log('theme changed');
+}, [hex]);
+```
+
+<Warning>
+The theme only updates if the new color differs from the current color in the `setTheme()` function to prevent unnecessary updates.
+</Warning>

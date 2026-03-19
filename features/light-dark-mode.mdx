@@ -1,0 +1,227 @@
+---
+description: Configure separate color themes for light and dark modes
+---
+
+# Light / Dark Mode
+
+Color Me! supports separate color settings for light (day) and dark (night) modes, allowing you to customize your browser theme based on your preference or system settings.
+
+<Info>
+Each mode maintains its own independent color setting, so you can have different colors for light and dark themes.
+</Info>
+
+## Mode Toggle
+
+The mode toggle is implemented as a switch button that alternates between day and night modes:
+
+```tsx
+<div className="display-light-dark">
+  {mode && <p>{mode == 'day' ? 'light' : 'dark'}</p>}
+  <div style={{ display: 'flex' }}>
+    <label className="switch">
+      <input id="checkbox" type="checkbox" onClick={onClick} />
+      <span className="slider round" />
+    </label>
+    <button onClick={saveColor}>
+      <span>&#43;</span>
+    </button>
+  </div>
+</div>
+```
+
+## Mode Switching Logic
+
+When you click the toggle, the `onClick()` function in `Popup.tsx:19-38` handles the mode change:
+
+```tsx
+const onClick = () => {
+  setMode((prevMode) => {
+    const newMode = prevMode === 'day' ? 'night' : 'day';
+    changeMode(themes, newMode);
+    setHex((themes[newMode] as any).colors.frame || '#FFFFFF');
+    document.body.style.backgroundColor = (
+      themes[newMode] as any
+    ).colors.frame;
+    storage
+      .set({ mode: newMode })
+      .then(() => {
+        console.log('mode updated in storage', newMode);
+      })
+      .catch((err) => {
+        console.log('error setting mode in storage');
+      });
+    return newMode;
+  });
+  console.log('button clicked');
+};
+```
+
+### What Happens on Mode Change
+
+<Steps>
+### Step 1: Toggle Mode
+
+The function switches between 'day' and 'night' modes.
+
+### Step 2: Update Theme
+
+The `changeMode()` function applies the new theme to the browser:
+
+```tsx
+export async function changeMode(theme: { [key: string]: any }, mode: string) {
+  browser.theme.update(theme[mode]);
+}
+```
+
+### Step 3: Update Color
+
+The color wheel updates to show the color saved for the new mode:
+
+```tsx
+setHex((themes[newMode] as any).colors.frame || '#FFFFFF');
+```
+
+### Step 4: Update Background
+
+The popup background changes to match the new mode's color.
+
+### Step 5: Persist Mode
+
+The mode is saved to browser storage for future sessions.
+
+</Steps>
+
+## Separate Color Settings
+
+Each mode maintains its own independent color setting in the `themes` object in `background_script.ts:13-28`:
+
+```tsx
+export const themes: { [key: string]: ThemeType } = {
+  day: {
+    colors: {
+      frame: storageAvailable('localStorage')
+        ? localStorage.getItem('day') ?? undefined
+        : '#ffffff',
+    },
+  },
+  night: {
+    colors: {
+      frame: storageAvailable('localStorage')
+        ? localStorage.getItem('night') ?? ''
+        : '000000',
+    },
+  },
+};
+```
+
+<Tip>
+When you switch modes, the color wheel automatically updates to display the color saved for that mode.
+</Tip>
+
+## Color Update Logic
+
+The `updateColor()` function in `background_script.ts:30-43` determines which mode to update based on the checkbox state:
+
+```tsx
+export function updateColor(
+  theme: { [key: string]: any },
+  value: string,
+  mode: string
+) {
+  const checkBox = document.getElementById('checkbox') as HTMLInputElement;
+  if (checkBox.checked) {
+    theme['night'].colors['frame'] = value;
+    console.log('changed night theme');
+  } else {
+    theme['day'].colors['frame'] = value;
+    console.log('light mode changed');
+  }
+}
+```
+
+## Mode Persistence
+
+The mode is automatically saved and restored between browser sessions:
+
+### Saving Mode
+
+When you switch modes, the state is persisted:
+
+```tsx
+storage
+  .set({ mode: newMode })
+  .then(() => {
+    console.log('mode updated in storage', newMode);
+  })
+  .catch((err) => {
+    console.log('error setting mode in storage');
+  });
+```
+
+### Loading Mode on Startup
+
+On initial load, the saved mode is fetched in `Popup.tsx:74-92`:
+
+```tsx
+useEffect(() => {
+  const fetchMode = async () => {
+    try {
+      const result = await storage.get('mode');
+      const fetchedMode = result.mode || 'day';
+      setHex((themes[fetchedMode] as any).colors.frame || '#FFFFFF');
+      setMode(fetchedMode);
+      document.body.style.backgroundColor = (
+        themes[fetchedMode] as any
+      ).colors.frame;
+    } catch (err) {
+      console.log('Error fetching mode:', err);
+      setMode('day');
+      setHex('#FFFFFF');
+    }
+  };
+  fetchMode();
+}, []);
+```
+
+<Note>
+If no mode is saved, 'day' mode is used as the default with a white color (#FFFFFF).
+</Note>
+
+## Set Theme Function
+
+The `setTheme()` function in `background_script.ts:50-67` orchestrates the theme update:
+
+```tsx
+export async function setTheme(
+  theme: { [key: string]: any },
+  value: string,
+  mode: string
+) {
+  if (theme[mode].colors['frame'] === value) {
+    console.log('theme is the same');
+    return;
+  }
+  currentTheme = theme;
+  updateColor(theme, value, mode);
+  browser.theme.update(theme[mode]);
+  localStorage.setItem('mode', mode);
+  console.log('local storage updated');
+  document.body.style.backgroundColor = value;
+}
+```
+
+<Warning>
+The function checks if the theme is already set to the provided color to prevent unnecessary updates.
+</Warning>
+
+## Default Colors
+
+<Callout type="info">
+
+**Default colors for each mode:**
+- **Day mode**: `#FFFFFF` (white)
+- **Night mode**: `#000000` (black)
+
+These defaults apply only when localStorage is not available or no color has been saved yet.
+
+</Callout>
