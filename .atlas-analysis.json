@@ -1,0 +1,74 @@
+{
+  "projectType": "general",
+  "projectName": "ColorMe",
+  "projectDescription": "A browser extension that lets you customize the color of your browser and explore color theory with a color wheel",
+  "theme": "almond",
+  "primaryColor": "#0665fc",
+  "lightColor": "#7cb4fc",
+  "darkColor": "#04a4ec",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "installation",
+              "quickstart"
+            ]
+          },
+          {
+            "group": "Features",
+            "pages": [
+              "features/color-wheel",
+              "features/light-dark-mode",
+              "features/saved-colors",
+              "features/browser-support"
+            ]
+          },
+          {
+            "group": "Configuration",
+            "pages": [
+              "configuration/overview",
+              "configuration/theme-settings",
+              "configuration/storage"
+            ]
+          },
+          {
+            "group": "Development",
+            "pages": [
+              "development/setup",
+              "development/building",
+              "development/running-locally"
+            ]
+          },
+          {
+            "group": "Support",
+            "pages": [
+              "support/troubleshooting",
+              "support/faq"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Interactive color wheel for selecting custom colors",
+    "Light/dark mode toggle with separate color settings",
+    "Save and manage favorite colors",
+    "Real-time browser theme updates",
+    "Multi-browser support (Chrome, Firefox, Opera, Edge)"
+  ],
+  "publicApiSurface": [
+    "setTheme(theme, value, mode) - Apply color theme to browser",
+    "updateColor(theme, value, mode) - Update color for current mode",
+    "changeMode(theme, mode) - Switch between light and dark mode",
+    "storage utility - Persist settings and saved colors",
+    "sendMessage(msg, options) - Communicate with background scripts",
+    "sendMessageToTab(tab, msg, options) - Send messages to content scripts",
+    "sendMessageToActiveTab(msg, options) - Send messages to active tab"
+  ]
+}
